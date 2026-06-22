@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Jeffrey Help - Learn Web Dev & Start Earning</title>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        :root {
+            --bg: #f8fafc;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --text: #0f172a;
+            --text-secondary: #64748b;
+            --border: rgba(226, 232, 240, 0.8);
+            --primary: #6366f1;
+            --primary-light: #e0e7ff;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --shadow-hover: 0 20px 40px -10px rgba(0,0,0,0.15);
+        }
+        
+        [data-theme="dark"] {
+            --bg: #020617;
+            --bg-card: rgba(15, 23, 42, 0.85);
+            --text: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --primary-light: rgba(99, 102, 241, 0.15);
+            --shadow: 0 4px 20px rgba(0,0,0,0.3);
+            --shadow-hover: 0 20px 40px -10px rgba(0,0,0,0.4);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: background 0.3s, color 0.3s;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            overscroll-behavior-y: none;
+        }
+        
+        .glass {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+        
+        .app { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 260px;
+            position: fixed;
+            left: 0; top: 0; bottom: 0;
+            z-index: 100;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+        .sidebar.open { transform: translateX(0); }
+        
+        @media (min-width: 768px) {
+            .sidebar { position: sticky; transform: translateX(0); }
+            .menu-btn { display: none !important; }
+        }
+        
+        .main { flex: 1; min-width: 0; }
+        .content { padding: 16px; max-width: 1200px; margin: 0 auto; }
+        @media (min-width: 768px) { .content { padding: 32px; } }
+        
+        .mobile-header {
+            position: sticky;
+            top: 0;
+            z-index: 90;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.25rem; }
+        .logo span { font-size: 1.5rem; }
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary), #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: none;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn:active { transform: scale(0.96); }
+        .btn-icon {
+            width: 40px; height: 40px;
+            padding: 0;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            box-shadow: 0 4px 15px rgba(99,102,241,0.3);
+        }
+        .btn-primary:hover { box-shadow: 0 6px 20px rgba(99,102,241,0.4); }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin: 4px 12px;
+            border-radius: 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            border-right: 3px solid transparent;
+        }
+        .nav-item:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        .nav-item.active {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-right-color: var(--primary);
+            font-weight: 600;
+        }
+        .nav-icon { width: 20px; height: 20px; }
+        
+        .search-box { position: relative; margin-bottom: 20px; }
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .search-box input:focus { border-color: var(--primary); }
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+        
+        .card {
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .card:hover { transform: translateY(-6px); box-shadow: var(--shadow-hover); }
+        .card-image {
+            height: 200px;
+            position: relative;
+            overflow: hidden;
+        }
+        .card-image img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .card:hover .card-image img { transform: scale(1.08); }
+        .card-badge {
+            position: absolute;
+            bottom: 16px; left: 16px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .card-body { padding: 20px; }
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .card-icon {
+            width: 48px; height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+        .card-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        @media (min-width: 768px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+        .stat-card {
+            padding: 20px 16px;
+            text-align: center;
+            border-radius: 16px;
+        }
+        .stat-icon { font-size: 1.75rem; margin-bottom: 8px; }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+        
+        .tools-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        @media (min-width: 768px) { .tools-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1024px) { .tools-grid { grid-template-columns: repeat(3, 1fr); } }
+        
+        .hero-section {
+            border-radius: 24px;
+            overflow: hidden;
+            margin-bottom: 32px;
+            position: relative;
+        }
+        .hero-image { height: 300px; position: relative; }
+        .hero-image img { width: 100%; height: 100%; object-fit: cover; }
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 50%, transparent 100%);
+            display: flex;
+            align-items: flex-end;
+            padding: 32px;
+        }
+        .hero-icon {
+            width: 72px; height: 72px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-right: 20px;
+            border: 3px solid rgba(255,255,255,0.2);
+        }
+        .hero-title { color: white; font-size: 2.5rem; font-weight: 800; }
+        .hero-subtitle { color: rgba(255,255,255,0.85); font-size: 1.1rem; margin-top: 4px; }
+        
+        .section {
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .step-item { display: flex; gap: 16px; margin-bottom: 20px; }
+        .step-number {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+        .step-text { padding-top: 6px; color: var(--text-secondary); line-height: 1.6; }
+        
+        .badge {
+            display: inline-flex;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin: 4px;
+        }
+        .badge-primary { background: var(--primary-light); color: var(--primary); }
+        .badge-success { background: rgba(34, 197, 94, 0.1); color: #22c55e; }
+        
+        .pros-cons { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        @media (min-width: 768px) { .pros-cons { grid-template-columns: 1fr 1fr; } }
+        .pc-card { border-radius: 16px; padding: 24px; border-left: 4px solid; }
+        .pc-pros { border-left-color: #22c55e; }
+        .pc-cons { border-left-color: #ef4444; }
+        .pc-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .pc-list { list-style: none; }
+        .pc-list li { display: flex; gap: 10px; margin-bottom: 12px; color: var(--text-secondary); font-size: 0.95rem; }
+        
+        .use-case { padding: 16px; border-radius: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
+        .use-case-title { font-weight: 700; margin-bottom: 4px; font-size: 0.95rem; }
+        .use-case-desc { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.5; }
+        
+        .tip-box {
+            border-radius: 16px;
+            padding: 24px;
+            border-left: 4px solid #fbbf24;
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.05), rgba(245, 158, 11, 0.05));
+        }
+        
+        .roadmap-item {
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .roadmap-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 5px; }
+        .roadmap-header { display: flex; flex-direction: column; margin-bottom: 20px; }
+        @media (min-width: 768px) { .roadmap-header { flex-direction: row; justify-content: space-between; align-items: flex-start; } }
+        .phase-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            width: fit-content;
+        }
+        .roadmap-earnings { font-size: 1.25rem; font-weight: 800; color: #22c55e; }
+        .roadmap-steps { margin-bottom: 16px; }
+        .roadmap-step { display: flex; gap: 10px; margin-bottom: 10px; color: var(--text-secondary); font-size: 0.95rem; }
+        .roadmap-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tool-tag {
+            padding: 6px 14px;
+            border-radius: 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .progress-container { margin-top: 32px; }
+        .progress-item { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+        .progress-label { width: 90px; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
+        .progress-track {
+            flex: 1;
+            height: 36px;
+            background: var(--bg);
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 12px;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            transition: width 1s ease;
+        }
+        
+        .services-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        @media (min-width: 768px) { .services-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1024px) { .services-grid { grid-template-columns: repeat(3, 1fr); } }
+        
+        .service-card { padding: 24px; border-radius: 20px; }
+        .service-icon { font-size: 2.5rem; margin-bottom: 16px; }
+        .service-name { font-size: 1.25rem; font-weight: 700; margin-bottom: 8px; }
+        .service-desc { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 16px; line-height: 1.5; }
+        .service-meta {
+            background: var(--bg);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+        }
+        .service-row { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 6px; }
+        .service-row:last-child { margin-bottom: 0; }
+        .service-price { font-weight: 700; color: #22c55e; }
+        
+        .tips-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        @media (min-width: 768px) { .tips-grid { grid-template-columns: 1fr 1fr; } }
+        .tip-card { display: flex; gap: 16px; padding: 20px; border-radius: 16px; }
+        .tip-icon { font-size: 2rem; flex-shrink: 0; }
+        .tip-title { font-weight: 700; margin-bottom: 6px; }
+        .tip-desc { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5; }
+        
+        .chat-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 200;
+            box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-window {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: calc(100vw - 40px);
+            max-width: 380px;
+            height: 480px;
+            border-radius: 24px;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .chat-header {
+            padding: 16px 20px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+        }
+        .chat-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            background: var(--bg);
+        }
+        .chat-msg {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .chat-msg.user {
+            margin-left: auto;
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        .chat-msg.bot {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+        }
+        .chat-footer {
+            padding: 12px;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+        }
+        .chat-footer input {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .chat-footer button {
+            padding: 10px 18px;
+            border-radius: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            z-index: 95;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .overlay.show { opacity: 1; pointer-events: all; }
+        
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .cta-section {
+            border-radius: 24px;
+            padding: 40px 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            margin-top: 40px;
+        }
+        .cta-bg {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(168,85,247,0.1), rgba(236,72,153,0.1));
+        }
+        .cta-content { position: relative; z-index: 1; }
+        .cta-title { font-size: 1.75rem; font-weight: 800; margin-bottom: 12px; }
+        .cta-text { color: var(--text-secondary); margin-bottom: 24px; max-width: 500px; margin-left: auto; margin-right: auto; }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--text-secondary); border-radius: 3px; opacity: 0.3; }
+        
+        .install-banner {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            z-index: 300;
+            display: none;
+            box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateX(-50%) translateY(20px); opacity: 0; }
+            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar glass" id="sidebar">
+            <div style="padding: 24px 20px; border-bottom: 1px solid var(--border);">
+                <div class="logo">
+                    <span>🚀</span>
+                    <span class="gradient-text">Jeffrey Help</span>
+                </div>
+                <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px; margin-left: 34px;">Zero to Earning</p>
+            </div>
+            <nav style="padding: 16px 0;">
+                <a href="#" class="nav-item active" onclick="showView('dashboard'); return false;">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    Dashboard
+                </a>
+                <a href="#" class="nav-item" onclick="showView('roadmap'); return false;">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+                    Money Roadmap
+                </a>
+                <a href="#" class="nav-item" onclick="showView('services'); return false;">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 100 4h4a2 2 0 110 4H8"/></svg>
+                    Services to Sell
+                </a>
+            </nav>
+            <div style="padding: 16px; border-top: 1px solid var(--border); margin-top: auto;">
+                <button class="btn" style="width: 100%; justify-content: flex-start; gap: 10px;" onclick="toggleTheme()">
+                    <span id="theme-icon">🌙</span>
+                    <span id="theme-text">Dark Mode</span>
+                </button>
+            </div>
+        </aside>
+        
+        <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+        
+        <main class="main">
+            <div class="mobile-header glass">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <button class="btn btn-icon menu-btn" onclick="toggleSidebar()">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+                    </button>
+                    <span class="gradient-text" style="font-weight: 800; font-size: 1.1rem;">Jeffrey Help</span>
+                </div>
+                <button class="btn btn-icon" onclick="toggleTheme()">
+                    <span id="mobile-theme-icon">🌙</span>
+                </button>
+            </div>
+            
+            <div class="glass hidden" style="padding: 16px 32px; display: none;" id="desktop-header">
+                <div class="search-box" style="max-width: 400px; margin-bottom: 0;">
+                    <span class="search-icon">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                    </span>
+                    <input type="text" placeholder="Search tools, tips..." id="searchInput" onkeyup="filterTools()">
+                </div>
+            </div>
+            
+            <div class="content" id="content-area"></div>
+        </main>
+    </div>
+    
+    <button class="chat-btn" onclick="toggleChat()" id="chat-btn">💬</button>
+    
+    <div class="chat-window glass hidden" id="chat-window">
+        <div class="chat-header">
+            <div style="font-weight: 700;">🤖 Jeff</div>
+            <div style="font-size: 0.8rem; opacity: 0.8;">Your personal assistant</div>
+        </div>
+        <div class="chat-body" id="chat-body">
+            <div class="chat-msg bot">👋 Hey! I'm Jeff. Ask me anything about web dev tools, pricing, or getting clients!</div>
+        </div>
+        <div class="chat-footer">
+            <input type="text" placeholder="Ask Jeff anything..." id="chat-input" onkeypress="if(event.key==='Enter') sendChat()">
+            <button onclick="sendChat()">Send</button>
+        </div>
+    </div>
+
+    <div class="install-banner" id="install-banner">
+        📲 Add Jeffrey Help to Home Screen for offline access!
+        <button onclick="this.parentElement.style.display='none'" style="margin-left: 12px; background: white; color: var(--primary); border: none; padding: 4px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">Got it</button>
+    </div>
+
+    <script>
+        const tools = [
+            {
+                id: 'chatgpt', name: 'ChatGPT', color: '#10b981', lightColor: '#d1fae5', icon: '💬',
+                tagline: 'AI Assistant for Code & Content',
+                desc: 'ChatGPT is an AI chatbot that helps you write code, debug errors, create content, and learn programming concepts instantly. Think of it as a 24/7 coding tutor.',
+                image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&h=400&fit=crop',
+                howToUse: ['Sign up for free at chat.openai.com','Ask it to explain code: "Explain this JavaScript function"','Get code examples: "Show me a responsive navbar in Tailwind"','Debug errors: Paste your error message and ask for fixes','Learn concepts: "Explain React hooks like I\'m 5"'],
+                useCases: [
+                    {title:'Freelancing',desc:'Write client proposals, generate code snippets, and automate repetitive coding tasks'},
+                    {title:'Learning',desc:'Get instant explanations for complex programming concepts without reading docs'},
+                    {title:'Debugging',desc:'Fix bugs 10x faster by pasting error messages and getting solutions'},
+                    {title:'Content',desc:'Write blog posts, documentation, and tutorials for your portfolio'}
+                ],
+                pros: ['Free tier available','Explains complex code simply','Available 24/7','Supports multiple programming languages'],
+                cons: ['Can make mistakes (hallucinations)','Knowledge has a cutoff date','Requires fact-checking','Limited free usage per day'],
+                tips: 'Start with simple questions. Always verify code before using it in production. Use it as a tutor, not a replacement for actually learning.',
+                time: '1-2 days', difficulty: 'Beginner'
+            },
+            {
+                id: 'relume', name: 'Relume', color: '#8b5cf6', lightColor: '#ede9fe', icon: '🧩',
+                tagline: 'Component Library for Webflow & Figma',
+                desc: 'Relume is the largest library of web components and templates. It helps you build professional websites in hours instead of weeks using pre-made, conversion-optimized sections.',
+                image: 'https://images.unsplash.com/photo-1547658719-da2b51169166?w=800&h=400&fit=crop',
+                howToUse: ['Go to relume.io and browse the component library','Copy any component (navbars, heroes, footers, pricing tables)','Paste directly into Webflow or Figma','Customize colors, fonts, and content to match your brand','Export clean HTML/CSS code when needed'],
+                useCases: [
+                    {title:'Client Websites',desc:'Build $3,000 websites in 2 days using pre-made, proven sections'},
+                    {title:'SaaS Landing Pages',desc:'Launch product pages with conversion-optimized layouts'},
+                    {title:'Agencies',desc:'Scale your team by reusing components across multiple projects'},
+                    {title:'Portfolio Sites',desc:'Create stunning designer portfolios without designing from scratch'}
+                ],
+                pros: ['1,000+ components available','Saves 80% of design time','Clean, modern, proven designs','Works with Webflow & Figma'],
+                cons: ['Subscription required for full access','Can look generic if not customized','Webflow dependency for best use','Learning curve for library navigation'],
+                tips: 'Start with a full site template and customize it. Do not just copy-paste—always modify colors, fonts, and spacing to match your brand.',
+                time: '3-5 days', difficulty: 'Beginner'
+            },
+            {
+                id: 'framer', name: 'Framer', color: '#3b82f6', lightColor: '#dbeafe', icon: '🎨',
+                tagline: 'Design & Publish Websites Visually',
+                desc: 'Framer is a professional tool for designing and publishing production-ready websites. It combines the power of design tools with real code output and instant publishing.',
+                image: 'https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?w=800&h=400&fit=crop',
+                howToUse: ['Download Framer desktop app or use the web version','Start with a template or blank canvas','Drag and drop elements to design your layout','Add animations and interactions visually (no code)','Click Publish to go live instantly'],
+                useCases: [
+                    {title:'Portfolio Sites',desc:'Create stunning animated portfolios that impress potential clients'},
+                    {title:'Startup Landing Pages',desc:'Launch product pages with smooth, Apple-like interactions'},
+                    {title:'Marketing Sites',desc:'Build high-converting pages with built-in analytics and SEO'},
+                    {title:'Interactive Prototypes',desc:'Show clients clickable prototypes before spending time building'}
+                ],
+                pros: ['Real-time collaboration like Figma','Built-in hosting included','Advanced animations without code','Figma-like familiar interface'],
+                cons: ['Steeper learning curve than Webflow','Limited CMS features compared to WordPress','Can be expensive for teams','Less flexible than hand-coding'],
+                tips: 'Learn the layout system first (Stacks are like Flexbox). Start with templates and modify them. Use the Effects panel for subtle animations—less is more.',
+                time: '1-2 weeks', difficulty: 'Intermediate'
+            },
+            {
+                id: 'webflow', name: 'Webflow', color: '#6366f1', lightColor: '#e0e7ff', icon: '🌊',
+                tagline: 'No-Code Website Builder with CMS',
+                desc: 'Webflow lets you design, build, and launch responsive websites visually while generating clean HTML, CSS, and JavaScript in the background. It bridges design and development.',
+                image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=400&fit=crop',
+                howToUse: ['Sign up at webflow.com and create a new project','Use the Designer to drag elements onto the canvas','Style everything with the visual CSS panel','Add CMS collections for dynamic content (blogs, portfolios)','Publish with one click to webflow.io or custom domain'],
+                useCases: [
+                    {title:'Client Websites',desc:'Charge $2,000-$10,000 for custom business and marketing websites'},
+                    {title:'E-commerce Stores',desc:'Build online stores with built-in shopping cart and checkout'},
+                    {title:'Content Blogs',desc:'Create content-managed blogs without touching a database'},
+                    {title:'Membership Sites',desc:'Gate content and create user login areas for clients'}
+                ],
+                pros: ['No coding required for most sites','Exports clean, semantic code','Powerful CMS for dynamic content','Great for handing off to clients'],
+                cons: ['Steeper learning curve than WordPress','Can get expensive at scale','Limited code customization without embeds','Vendor lock-in (hard to migrate)'],
+                tips: 'Master the box model first (margin, padding, display). Learn CMS collections early—they are the key to dynamic sites. Clone popular projects from the Showcase.',
+                time: '2-4 weeks', difficulty: 'Intermediate'
+            },
+            {
+                id: 'wordpress', name: 'WordPress', color: '#0284c7', lightColor: '#e0f2fe', icon: '📝',
+                tagline: 'Powering 43% of the Internet',
+                desc: 'WordPress is the world\'s most popular content management system. It powers everything from personal blogs to enterprise websites using themes and plugins.',
+                image: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?w=800&h=400&fit=crop',
+                howToUse: ['Get hosting (SiteGround, Bluehost, or Cloudways)','Install WordPress (one-click install on most hosts)','Choose a theme (Astra, Divi, or use Elementor page builder)','Install plugins for features (contact forms, SEO, speed)','Create pages and posts with the block editor'],
+                useCases: [
+                    {title:'Small Business Sites',desc:'The #1 choice for local businesses—easy to maintain and update'},
+                    {title:'Blogs & News Sites',desc:'Perfect for content creators, journalists, and publishers'},
+                    {title:'E-commerce Stores',desc:'WooCommerce plugin turns WordPress into a full online store'},
+                    {title:'Membership & Courses',desc:'Sell courses with plugins like MemberPress or LearnDash'}
+                ],
+                pros: ['Free and open source forever','Huge community and support','50,000+ plugins for any feature','Easy client handoff and training'],
+                cons: ['Requires security maintenance and updates','Can be slow without optimization','Plugin conflicts can break sites','Design limitations without page builders'],
+                tips: 'Start with Elementor or Breakdance page builder. Always backup before updates. Choose quality hosting—it makes a bigger difference than you think.',
+                time: '1-2 weeks', difficulty: 'Beginner'
+            }
+        ];
+
+        const roadmap = [
+            { phase: 'Phase 1: Foundation', duration: 'Week 1-2', title: 'Learn the Basics', steps: ['HTML & CSS fundamentals (use freeCodeCamp or Scrimba)','Understand how websites work (domains, hosting, DNS)','Build 3 simple landing pages for practice','Learn one visual builder (Webflow or WordPress)'], tools: ['HTML/CSS','Webflow','WordPress'], earnings: '$0', gradient: 'linear-gradient(180deg, #6b7280, #4b5563)' },
+            { phase: 'Phase 2: First Skills', duration: 'Week 3-4', title: 'Build Real Projects', steps: ['Create a portfolio website for yourself (essential!)','Build a site for a friend or local business (free or cheap)','Learn responsive design (mobile-first approach)','Understand basic SEO principles'], tools: ['ChatGPT','Relume','Figma Basics'], earnings: '$0 - $500', gradient: 'linear-gradient(180deg, #3b82f6, #2563eb)' },
+            { phase: 'Phase 3: First Clients', duration: 'Month 2', title: 'Start Charging Money', steps: ['List services on Fiverr, Upwork, Contra, or Twitter','Offer "Website in 48 hours" packages for quick wins','Target local businesses (restaurants, salons, lawyers, gyms)','Charge $500-$1,500 for simple 5-page sites'], tools: ['WordPress','Webflow','Framer'], earnings: '$500 - $2,000/mo', gradient: 'linear-gradient(180deg, #6366f1, #4f46e5)' },
+            { phase: 'Phase 4: Scale Up', duration: 'Month 3-4', title: 'Increase Your Value', steps: ['Add recurring services: SEO, maintenance, hosting ($200-$500/mo)','Use templates (Relume) to build sites 80% faster','Raise prices to $2,000-$5,000 per site as you gain confidence','Build processes and document everything'], tools: ['Relume','Framer','Google Analytics'], earnings: '$2,000 - $5,000/mo', gradient: 'linear-gradient(180deg, #8b5cf6, #7c3aed)' },
+            { phase: 'Phase 5: Specialist', duration: 'Month 6+', title: 'Niche Down & Thrive', steps: ['Specialize (e.g., "I build sites for dentists")','Build a personal brand on Twitter/X and LinkedIn','Offer high-ticket services ($5,000-$15,000+ per project)','Hire subcontractors to scale beyond your time'], tools: ['All Tools','CRM','Zapier Automation'], earnings: '$5,000 - $15,000+/mo', gradient: 'linear-gradient(180deg, #10b981, #059669)' }
+        ];
+
+        const services = [
+            { name: 'Landing Pages', price: '$500 - $2,000', time: '1-3 days', icon: '🎯', desc: 'High-converting single pages for products or services' },
+            { name: 'Business Websites', price: '$2,000 - $5,000', time: '1-2 weeks', icon: '🏢', desc: 'Full 5-10 page sites for local businesses' },
+            { name: 'Website Redesign', price: '$1,500 - $4,000', time: '1 week', icon: '🎨', desc: 'Modernize outdated websites with fresh design' },
+            { name: 'Bug Fixes', price: '$100 - $500', time: 'Same day', icon: '🐛', desc: 'Quick fixes for broken sites or layout issues' },
+            { name: 'Speed Optimization', price: '$300 - $1,000', time: '1-2 days', icon: '⚡', desc: 'Make slow websites load in under 2 seconds' },
+            { name: 'Monthly Maintenance', price: '$200 - $500/mo', time: 'Ongoing', icon: '🔧', desc: 'Updates, backups, security, and small changes' }
+        ];
+
+        const chatResponses = {
+            'hello': 'Hey there! 🚀 I\'m Jeff, your personal assistant on Jeffrey Help. Ask me anything about web dev tools, pricing, or getting clients!',
+            'hi': 'Hello! Ready to start earning with web development? What can I help you with today?',
+            'money': 'The fastest path: Learn Webflow or WordPress → Build 3 practice sites → Offer landing pages for $500-$1,000. Check the Money Roadmap!',
+            'webflow': 'Webflow is perfect for charging $2,000-$10,000 per site. Start with Webflow University (free). It has a learning curve but pays off big time.',
+            'wordpress': 'WordPress + Elementor is the fastest way to start. You can charge $1,000-$3,000 for business sites within 2 weeks of learning.',
+            'framer': 'Framer is amazing for portfolios and startup sites. Clients pay $3,000-$8,000 for Framer sites because of the smooth animations.',
+            'relume': 'Relume lets you build sites 80% faster with pre-made components. Essential for scaling past $5k/month.',
+            'chatgpt': 'Use ChatGPT as your 24/7 coding tutor. Ask it to explain code, debug errors, or generate HTML/CSS. But always verify before using in production!',
+            'clients': 'Best ways: 1) Walk into local businesses with a demo site, 2) Upwork/Fiverr (start cheap, get reviews), 3) Twitter/LinkedIn (share your work daily), 4) Ask for referrals!',
+            'price': 'Pricing guide: Landing page $500-2k, Business site $2k-5k, E-commerce $3k-10k. Always charge 50% upfront!',
+            'start': 'Start with WordPress + Elementor OR Webflow. Build your portfolio site first. Then offer to rebuild a local business site for cheap to get experience.',
+            'jeff': 'That\'s me! 👋 I\'m Jeff, your AI assistant on Jeffrey Help. I\'m here to guide you from zero to earning money with web development!',
+            'jeffrey': 'Jeffrey Help is your learning platform! I\'m Jeff, the AI assistant here to help you master web dev tools and start making money.',
+            'default': 'Great question! I recommend checking the Tools Dashboard for detailed guides, or the Money Roadmap for earning strategies. What would you like to explore?'
+        };
+
+        let currentView = 'dashboard';
+        let darkMode = false;
+        let deferredPrompt = null;
+
+        function init() {
+            renderDashboard();
+            checkDesktop();
+            window.addEventListener('resize', checkDesktop);
+            
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                document.getElementById('install-banner').style.display = 'block';
+            });
+            
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                document.getElementById('install-banner').style.display = 'none';
+            }
+        }
+
+        function checkDesktop() {
+            const isDesktop = window.innerWidth >= 768;
+            document.getElementById('desktop-header').style.display = isDesktop ? 'block' : 'none';
+        }
+
+        function toggleTheme() {
+            darkMode = !darkMode;
+            document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : '');
+            document.getElementById('theme-icon').textContent = darkMode ? '☀️' : '🌙';
+            document.getElementById('theme-text').textContent = darkMode ? 'Light Mode' : 'Dark Mode';
+            document.getElementById('mobile-theme-icon').textContent = darkMode ? '☀️' : '🌙';
+            localStorage.setItem('jeffrey-help-theme', darkMode ? 'dark' : 'light');
+        }
+
+        const savedTheme = localStorage.getItem('jeffrey-help-theme');
+        if (savedTheme === 'dark') toggleTheme();
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('overlay').classList.toggle('show');
+        }
+
+        function showView(view, toolId) {
+            currentView = view;
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            const navItems = document.querySelectorAll('.nav-item');
+            if (view === 'dashboard') navItems[0].classList.add('active');
+            else if (view === 'roadmap') navItems[1].classList.add('active');
+            else if (view === 'services') navItems[2].classList.add('active');
+            
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('overlay').classList.remove('show');
+            
+            const content = document.getElementById('content-area');
+            content.innerHTML = '';
+            window.scrollTo(0, 0);
+            
+            if (view === 'dashboard') renderDashboard();
+            else if (view === 'tool-detail') renderToolDetail(toolId);
+            else if (view === 'roadmap') renderRoadmap();
+            else if (view === 'services') renderServices();
+        }
+
+        function renderDashboard() {
+            const content = document.getElementById('content-area');
+            let html = `
+                <div class="fade-in">
+                    <div style="margin-bottom: 24px;">
+                        <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 12px; line-height: 1.2;">Learn Web Development <span class="gradient-text">Tools</span></h2>
+                        <p style="color: var(--text-secondary); font-size: 1.05rem; line-height: 1.6;">Master the tools that power the modern web. From AI assistants to visual builders—start your journey to becoming a paid developer today.</p>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card glass"><div class="stat-icon">🛠️</div><div class="stat-value">5</div><div class="stat-label">Tools Covered</div></div>
+                        <div class="stat-card glass"><div class="stat-icon">⏱️</div><div class="stat-value">30 Days</div><div class="stat-label">Time to First $</div></div>
+                        <div class="stat-card glass"><div class="stat-icon">🌱</div><div class="stat-value">Beginner</div><div class="stat-label">Difficulty</div></div>
+                        <div class="stat-card glass"><div class="stat-icon">💰</div><div class="stat-value">$10k+</div><div class="stat-label">Earning Potential</div></div>
+                    </div>
+                    <div class="tools-grid" id="tools-grid">
+            `;
+            tools.forEach(tool => {
+                html += `
+                    <div class="card glass" onclick="showView('tool-detail', '${tool.id}')">
+                        <div class="card-image"><img src="${tool.image}" alt="${tool.name}" loading="lazy"><span class="card-badge" style="background: ${tool.color};">${tool.difficulty}</span></div>
+                        <div class="card-body">
+                            <div class="card-title"><div class="card-icon" style="background: ${tool.color};">${tool.icon}</div><div><div style="font-weight: 700; font-size: 1.1rem;">${tool.name}</div><div style="font-size: 0.8rem; color: var(--text-secondary);">${tool.tagline}</div></div></div>
+                            <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5; margin-bottom: 8px;">${tool.desc}</p>
+                            <div class="card-meta"><span style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">⏱️ ${tool.time}</span><span style="color: var(--primary); font-weight: 700; font-size: 0.9rem;">Learn More →</span></div>
+                        </div>
+                    </div>`;
+            });
+            html += `
+                    </div>
+                    <div class="cta-section glass">
+                        <div class="cta-bg"></div>
+                        <div class="cta-content">
+                            <h3 class="cta-title">Ready to Start <span class="gradient-text">Earning?</span></h3>
+                            <p class="cta-text">Follow our proven roadmap to go from complete beginner to paid developer in 30-60 days. No coding degree required.</p>
+                            <button class="btn btn-primary" style="font-size: 1.1rem; padding: 14px 32px;" onclick="showView('roadmap')">View Money Roadmap 💰</button>
+                        </div>
+                    </div>
+                </div>`;
+            content.innerHTML = html;
+        }
+
+        function filterTools() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('.card').forEach((card, i) => {
+                const tool = tools[i];
+                const match = tool && (tool.name.toLowerCase().includes(query) || tool.desc.toLowerCase().includes(query));
+                card.style.display = match ? 'block' : 'none';
+            });
+        }
+
+        function renderToolDetail(toolId) {
+            const tool = tools.find(t => t.id === toolId);
+            if (!tool) return showView('dashboard');
+            const content = document.getElementById('content-area');
+            let html = `
+                <div class="fade-in">
+                    <button onclick="showView('dashboard')" style="margin-bottom: 20px; display: flex; align-items: center; gap: 8px; color: var(--text-secondary); background: none; border: none; font-family: inherit; font-size: 0.95rem; cursor: pointer;"><span style="font-size: 1.2rem;">←</span> Back to Dashboard</button>
+                    <div class="hero-section glass">
+                        <div class="hero-image"><img src="${tool.image}" alt="${tool.name}"><div class="hero-overlay"><div class="hero-icon" style="background: ${tool.color};">${tool.icon}</div><div><div class="hero-title">${tool.name}</div><div class="hero-subtitle">${tool.tagline}</div></div></div></div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr; gap: 24px;">
+                        <div style="display: grid; grid-template-columns: 1fr; gap: 24px;">
+                            <div class="section glass">
+                                <div class="section-title">📖 Overview</div>
+                                <p style="color: var(--text-secondary); line-height: 1.7; font-size: 1.05rem;">${tool.desc}</p>
+                                <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px;">
+                                    <span class="badge badge-primary">⏱️ ${tool.time} to learn</span>
+                                    <span class="badge badge-primary">📊 ${tool.difficulty}</span>
+                                    <span class="badge badge-success">💰 High earning potential</span>
+                                </div>
+                            </div>
+                            <div class="section glass"><div class="section-title">🚀 How to Use It</div>`;
+            tool.howToUse.forEach((step, i) => {
+                html += `<div class="step-item"><div class="step-number">${i+1}</div><div class="step-text">${step}</div></div>`;
+            });
+            html += `</div>
+                            <div class="pros-cons">
+                                <div class="pc-card glass pc-pros"><div class="pc-title" style="color: #22c55e;">✅ Pros</div><ul class="pc-list">`;
+            tool.pros.forEach(pro => html += `<li><span style="color: #22c55e; font-weight: 700;">✓</span> ${pro}</li>`);
+            html += `</ul></div>
+                                <div class="pc-card glass pc-cons"><div class="pc-title" style="color: #ef4444;">❌ Cons</div><ul class="pc-list">`;
+            tool.cons.forEach(con => html += `<li><span style="color: #ef4444; font-weight: 700;">×</span> ${con}</li>`);
+            html += `</ul></div>
+                            </div>
+                            <div class="tip-box glass"><div class="section-title" style="margin-bottom: 12px;">💡 Beginner Tips</div><p style="color: var(--text-secondary); line-height: 1.7;">${tool.tips}</p></div>
+                        </div>
+                        <div>
+                            <div class="section glass"><div class="section-title">🎯 Use Cases</div>`;
+            tool.useCases.forEach(uc => {
+                html += `<div class="use-case glass"><div class="use-case-title" style="color: ${tool.color};">${uc.title}</div><div class="use-case-desc">${uc.desc}</div></div>`;
+            });
+            html += `
+                            </div>
+                            <div style="border-radius: 20px; padding: 28px; text-align: center; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white;">
+                                <h3 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 8px;">Start Learning ${tool.name}</h3>
+                                <p style="opacity: 0.9; font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5;">Master this tool and start charging clients for your skills</p>
+                                <button class="btn" style="background: white; color: #6366f1; width: 100%; font-weight: 700;" onclick="showView('roadmap')">View Roadmap 🚀</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            content.innerHTML = html;
+        }
+
+        function renderRoadmap() {
+            const content = document.getElementById('content-area');
+            let html = `
+                <div class="fade-in">
+                    <div style="margin-bottom: 24px;">
+                        <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 12px; line-height: 1.2;">Fastest Way to <span class="gradient-text">Make Money</span></h2>
+                        <p style="color: var(--text-secondary); font-size: 1.05rem; line-height: 1.6;">A proven step-by-step roadmap to go from complete beginner to earning $5,000+/month as a frontend developer.</p>
+                    </div>`;
+            roadmap.forEach(phase => {
+                html += `
+                    <div class="roadmap-item glass">
+                        <div class="roadmap-bar" style="background: ${phase.gradient};"></div>
+                        <div class="roadmap-header">
+                            <div>
+                                <span class="phase-badge" style="background: ${phase.gradient};">${phase.phase}</span>
+                                <h3 style="font-size: 1.3rem; font-weight: 700; margin-top: 8px;">${phase.title}</h3>
+                            </div>
+                            <div style="text-align: left; margin-top: 12px;">
+                                <div style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600;">${phase.duration}</div>
+                                <div class="roadmap-earnings">${phase.earnings}</div>
+                            </div>
+                        </div>
+                        <div class="roadmap-steps">`;
+                phase.steps.forEach(step => html += `<div class="roadmap-step"><span style="color: var(--primary);">•</span> ${step}</div>`);
+                html += `</div><div class="roadmap-tools">`;
+                phase.tools.forEach(tool => html += `<span class="tool-tag">${tool}</span>`);
+                html += `</div></div>`;
+            });
+            html += `
+                    <div class="progress-container glass section">
+                        <div class="section-title">📈 Earning Potential Timeline</div>`;
+            const progressData = [
+                { month: 'Month 1', width: 0, label: 'Learning Phase', color: '#6b7280' },
+                { month: 'Month 2', width: 15, label: '$500 - $2k', color: '#3b82f6' },
+                { month: 'Month 3', width: 40, label: '$2k - $5k', color: '#6366f1' },
+                { month: 'Month 6', width: 75, label: '$5k - $10k', color: '#8b5cf6' },
+                { month: 'Year 1', width: 100, label: '$10k+', color: '#10b981' }
+            ];
+            progressData.forEach(item => {
+                html += `
+                    <div class="progress-item">
+                        <div class="progress-label">${item.month}</div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: ${item.width}%; background: ${item.color};">${item.width > 10 ? item.label : ''}</div>
+                            ${item.width <= 10 ? `<span style="position: absolute; margin-left: 12px; font-size: 0.75rem; color: var(--text-secondary); font-weight: 600;">${item.label}</span>` : ''}
+                        </div>
+                    </div>`;
+            });
+            html += `</div></div>`;
+            content.innerHTML = html;
+        }
+
+        function renderServices() {
+            const content = document.getElementById('content-area');
+            let html = `
+                <div class="fade-in">
+                    <div style="margin-bottom: 24px;">
+                        <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 12px; line-height: 1.2;">Services You Can <span class="gradient-text">Sell</span></h2>
+                        <p style="color: var(--text-secondary); font-size: 1.05rem; line-height: 1.6;">These are the most profitable services you can offer as a beginner frontend developer. Start simple and scale up.</p>
+                    </div>
+                    <div class="services-grid">`;
+            services.forEach(s => {
+                html += `
+                    <div class="service-card glass card">
+                        <div class="service-icon">${s.icon}</div>
+                        <div class="service-name">${s.name}</div>
+                        <div class="service-desc">${s.desc}</div>
+                        <div class="service-meta">
+                            <div class="service-row"><span style="color: var(--text-secondary);">Price:</span><span class="service-price">${s.price}</span></div>
+                            <div class="service-row"><span style="color: var(--text-secondary);">Delivery:</span><span style="font-weight: 600;">${s.time}</span></div>
+                        </div>
+                        <button class="btn" style="width: 100%; background: var(--primary-light); color: var(--primary); font-weight: 700;" onclick="showView('roadmap')">Learn How to Sell →</button>
+                    </div>`;
+            });
+            html += `
+                    </div>
+                    <div class="section glass" style="margin-top: 32px;">
+                        <div class="section-title">🎯 How to Get Your First Clients</div>
+                        <div class="tips-grid">
+                            <div class="tip-card glass"><div class="tip-icon">🏪</div><div><div class="tip-title">Local Businesses</div><div class="tip-desc">Walk into coffee shops, salons, or law firms with a demo site on your laptop. Offer to rebuild their outdated website for $500. Nothing beats face-to-face.</div></div></div>
+                            <div class="tip-card glass"><div class="tip-icon">💼</div><div><div class="tip-title">Upwork & Fiverr</div><div class="tip-desc">Create a professional profile, start with 5 cheap gigs to get 5-star reviews, then gradually raise prices. Focus on "WordPress website" or "landing page" keywords.</div></div></div>
+                            <div class="tip-card glass"><div class="tip-icon">🐦</div><div><div class="tip-title">Twitter/X & LinkedIn</div><div class="tip-desc">Post daily about your journey. Share before/after website redesigns. Use hashtags #webflow #freelance #webdev. Build in public attracts clients.</div></div></div>
+                            <div class="tip-card glass"><div class="tip-icon">👥</div><div><div class="tip-title">Referrals</div><div class="tip-desc">Do amazing work for 1 client, then ask for 3 referrals. Offer a $100 finders fee. This is how solo freelancers scale to $10k+/month consistently.</div></div></div>
+                        </div>
+                    </div>
+                </div>`;
+            content.innerHTML = html;
+        }
+
+        function toggleChat() {
+            document.getElementById('chat-window').classList.toggle('hidden');
+        }
+
+        function sendChat() {
+            const input = document.getElementById('chat-input');
+            const body = document.getElementById('chat-body');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            const userDiv = document.createElement('div');
+            userDiv.className = 'chat-msg user';
+            userDiv.textContent = text;
+            body.appendChild(userDiv);
+            input.value = '';
+            body.scrollTop = body.scrollHeight;
+            
+            setTimeout(() => {
+                const lower = text.toLowerCase();
+                let response = chatResponses.default;
+                Object.keys(chatResponses).forEach(key => {
+                    if (lower.includes(key)) response = chatResponses[key];
+                });
+                const botDiv = document.createElement('div');
+                botDiv.className = 'chat-msg bot';
+                botDiv.textContent = response;
+                body.appendChild(botDiv);
+                body.scrollTop = body.scrollHeight;
+            }, 500);
+        }
+
+        init();
+    </script>
+</body>
+</html>
